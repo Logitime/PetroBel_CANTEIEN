@@ -30,7 +30,7 @@ export default function ReportsPage() {
       }
 
       if (!acc[dateKey][t.mealId]) {
-        acc[date_key][t.mealId] = {
+        acc[dateKey][t.mealId] = {
           name: t.mealName,
           count: 0,
         };
