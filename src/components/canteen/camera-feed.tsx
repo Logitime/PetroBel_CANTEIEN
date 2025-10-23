@@ -15,17 +15,10 @@ type CameraFeedProps = {
 
 export default function CameraFeed({ onRecognize, isRecognized }: CameraFeedProps) {
   const [hasCameraPermission, setHasCameraPermission] = useState(true);
-  const [isClient, setIsClient] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isClient) return;
-
     const getCameraPermission = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
@@ -53,7 +46,7 @@ export default function CameraFeed({ onRecognize, isRecognized }: CameraFeedProp
         stream.getTracks().forEach(track => track.stop());
       }
     }
-  }, [isClient, toast]);
+  }, [toast]);
 
   return (
     <Card className="overflow-hidden shadow-lg">
@@ -65,36 +58,30 @@ export default function CameraFeed({ onRecognize, isRecognized }: CameraFeedProp
       </CardHeader>
       <CardContent>
         <div className="aspect-[4/3] rounded-md overflow-hidden border-2 border-dashed relative bg-muted flex items-center justify-center">
-            {!isClient ? (
-              <Skeleton className="w-full h-full" />
-            ) : (
-              <>
-                <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                <div className="absolute inset-0 bg-primary/10" />
-                {isRecognized && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm animate-in fade-in duration-500">
-                    <UserCheck className="w-24 h-24 text-primary animate-pulse" />
-                    <p className="mt-4 text-lg font-semibold text-foreground">Employee Recognized</p>
-                    </div>
-                )}
-                {!hasCameraPermission && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-background/80">
-                        <Alert variant="destructive" className="w-auto">
-                            <AlertTitle>Camera Access Required</AlertTitle>
-                            <AlertDescription>
-                                Please allow camera access to use this feature.
-                            </AlertDescription>
-                        </Alert>
-                    </div>
-                )}
-              </>
+            <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+            <div className="absolute inset-0 bg-primary/10" />
+            {isRecognized && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm animate-in fade-in duration-500">
+                <UserCheck className="w-24 h-24 text-primary animate-pulse" />
+                <p className="mt-4 text-lg font-semibold text-foreground">Employee Recognized</p>
+                </div>
+            )}
+            {!hasCameraPermission && (
+                <div className="absolute inset-0 flex items-center justify-center bg-background/80">
+                    <Alert variant="destructive" className="w-auto">
+                        <AlertTitle>Camera Access Required</AlertTitle>
+                        <AlertDescription>
+                            Please allow camera access to use this feature.
+                        </AlertDescription>
+                    </Alert>
+                </div>
             )}
         </div>
       </CardContent>
       <CardFooter>
         <Button
           onClick={onRecognize}
-          disabled={isRecognized || !hasCameraPermission || !isClient}
+          disabled={isRecognized || !hasCameraPermission}
           className="w-full bg-primary hover:bg-primary/90"
         >
           <ScanFace className="mr-2 h-4 w-4" />
