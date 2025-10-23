@@ -28,6 +28,7 @@ import {
   export type Transaction = {
     id: string;
     employeeId: string;
+    employeeName: string;
     mealId: string;
     mealName: string;
     timestamp: Date;

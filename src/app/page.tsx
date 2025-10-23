@@ -1,6 +1,6 @@
 'use client';
 
-import type { Employee, Meal, Transaction } from '@/lib/data';
+import type { Employee, Meal } from '@/lib/data';
 import { useState, useEffect } from 'react';
 import { EMPLOYEES, MEALS } from '@/lib/data';
 import CanteenHeader from '@/components/canteen/header';
@@ -10,10 +10,11 @@ import MealSelection from '@/components/canteen/meal-selection';
 import TransactionHistory from '@/components/canteen/transaction-history';
 import { useToast } from '@/hooks/use-toast';
 import { isToday } from 'date-fns';
+import { useTransactions } from '@/context/TransactionContext';
 
 export default function Home() {
   const [recognizedEmployee, setRecognizedEmployee] = useState<Employee | null>(null);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const { transactions, addTransaction } = useTransactions();
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
   const { toast } = useToast();
 
@@ -28,9 +29,11 @@ export default function Home() {
   }, []);
 
   const handleRecognize = () => {
-    // Simulate recognizing a random employee
-    const randomEmployee = EMPLOYEES[Math.floor(Math.random() * EMPLOYEES.length)];
-    setRecognizedEmployee(randomEmployee);
+    if (typeof window !== 'undefined') {
+      // Simulate recognizing a random employee
+      const randomEmployee = EMPLOYEES[Math.floor(Math.random() * EMPLOYEES.length)];
+      setRecognizedEmployee(randomEmployee);
+    }
   };
 
   const handleLogout = () => {
@@ -57,14 +60,12 @@ export default function Home() {
       }
     }
 
-    const newTransaction: Transaction = {
-      id: crypto.randomUUID(),
+    addTransaction({
       employeeId: recognizedEmployee.id,
+      employeeName: recognizedEmployee.name,
       mealId: meal.id,
       mealName: meal.name,
-      timestamp: new Date(),
-    };
-    setTransactions((prev) => [newTransaction, ...prev]);
+    });
   };
 
   const userTransactions = transactions.filter(
