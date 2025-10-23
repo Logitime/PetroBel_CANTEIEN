@@ -1,4 +1,4 @@
-import { UtensilsCrossed, List, BarChart } from 'lucide-react';
+import { UtensilsCrossed, List, BarChart, Monitor } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '../ui/button';
 
@@ -15,6 +15,12 @@ export default function CanteenHeader() {
           </Link>
 
           <nav className="flex items-center gap-2">
+             <Button asChild variant="ghost">
+              <Link href="/kiosk">
+                <Monitor className="mr-2 h-4 w-4" />
+                Kiosk Mode
+              </Link>
+            </Button>
             <Button asChild variant="ghost">
               <Link href="/transactions">
                 <List className="mr-2 h-4 w-4" />
