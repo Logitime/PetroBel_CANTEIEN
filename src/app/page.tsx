@@ -14,10 +14,13 @@ import { isToday } from 'date-fns';
 export default function Home() {
   const [recognizedEmployee, setRecognizedEmployee] = useState<Employee | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState<Date | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
+    // Set current time only on the client
+    setCurrentTime(new Date());
+
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 60000); // Update every minute
@@ -65,7 +68,7 @@ export default function Home() {
   };
 
   const userTransactions = transactions.filter(
-    (t) => t.employeeId === recognizedEmployee?.id && isToday(t.timestamp)
+    (t) => t.employeeId === recognizedEmployee?.id && t.timestamp && isToday(t.timestamp)
   );
 
   return (
@@ -78,13 +81,15 @@ export default function Home() {
             <EmployeeInfo employee={recognizedEmployee} onLogout={handleLogout} />
           </div>
           <div className="lg:col-span-2 flex flex-col gap-6">
-            <MealSelection
-              meals={MEALS}
-              currentTime={currentTime}
-              onMealSelect={handleMealSelection}
-              disabled={!recognizedEmployee}
-              transactions={userTransactions}
-            />
+            {currentTime && (
+              <MealSelection
+                meals={MEALS}
+                currentTime={currentTime}
+                onMealSelect={handleMealSelection}
+                disabled={!recognizedEmployee}
+                transactions={userTransactions}
+              />
+            )}
             <TransactionHistory 
               transactions={userTransactions}
               employeeId={recognizedEmployee?.id}

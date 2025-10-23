@@ -60,7 +60,7 @@ export default function MealSelection({ meals, currentTime, onMealSelect, disabl
                             className="h-28 w-full flex flex-col justify-center items-center gap-2 p-2 text-center border-2 transition-all duration-300 data-[disabled=true]:opacity-50 data-[disabled=true]:bg-muted/50 data-[disabled=false]:hover:border-primary data-[disabled=false]:hover:bg-accent/20 data-[disabled=false]:focus:ring-primary"
                             onClick={() => onMealSelect(meal)}
                             disabled={isButtonDisabled}
-                            data-disabled={isButtonDisabled}
+                            data-disabled={isButtonDisabled.toString()}
                             >
                                 <meal.icon className="w-8 h-8 text-primary" />
                                 <span className="text-sm font-semibold text-foreground whitespace-normal leading-tight">
