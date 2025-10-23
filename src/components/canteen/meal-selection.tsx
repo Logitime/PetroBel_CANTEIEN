@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { isToday } from 'date-fns';
 import { Badge } from '../ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
+import { useState, useEffect } from 'react';
 
 type MealSelectionProps = {
   meals: Meal[];
@@ -15,12 +16,26 @@ type MealSelectionProps = {
   transactions: Transaction[];
 };
 
-const isMealAvailable = (meal: Meal, currentTime: Date, transactions: Transaction[]): { available: boolean; reason: string } => {
+type MealAvailability = {
+  [key: string]: {
+    available: boolean;
+    reason: string;
+  };
+};
+
+const checkMealAvailability = (
+  meal: Meal,
+  currentTime: Date,
+  transactions: Transaction[]
+): { available: boolean; reason: string } => {
   const currentHour = currentTime.getHours();
 
   if (meal.available !== 'anytime') {
     if (currentHour < meal.available.from || currentHour >= meal.available.to) {
-      return { available: false, reason: `Available from ${meal.available.from}:00 to ${meal.available.to}:00` };
+      return {
+        available: false,
+        reason: `Available from ${meal.available.from}:00 to ${meal.available.to}:00`,
+      };
     }
   }
 
@@ -36,51 +51,80 @@ const isMealAvailable = (meal: Meal, currentTime: Date, transactions: Transactio
   return { available: true, reason: '' };
 };
 
+export default function MealSelection({
+  meals,
+  currentTime,
+  onMealSelect,
+  disabled,
+  transactions,
+}: MealSelectionProps) {
+  const [availability, setAvailability] = useState<MealAvailability>({});
 
-export default function MealSelection({ meals, currentTime, onMealSelect, disabled, transactions }: MealSelectionProps) {
+  useEffect(() => {
+    const newAvailability: MealAvailability = {};
+    for (const meal of meals) {
+      newAvailability[meal.id] = checkMealAvailability(
+        meal,
+        currentTime,
+        transactions
+      );
+    }
+    setAvailability(newAvailability);
+  }, [meals, currentTime, transactions]);
+
   return (
     <Card className="shadow-lg">
       <CardHeader>
         <CardTitle className="font-headline">Select a Meal or Service</CardTitle>
-        {disabled && <p className="text-sm text-muted-foreground">Scan your face to enable meal selection.</p>}
+        {disabled && (
+          <p className="text-sm text-muted-foreground">
+            Scan your face to enable meal selection.
+          </p>
+        )}
       </CardHeader>
       <CardContent>
         <TooltipProvider>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {meals.map((meal) => {
-                const { available, reason } = isMealAvailable(meal, currentTime, transactions);
-                const isButtonDisabled = disabled || !available;
+              const mealAvailability = availability[meal.id] || { available: false, reason: 'Checking...' };
+              const { available, reason } = mealAvailability;
+              const isButtonDisabled = disabled || !available;
 
-                return (
+              return (
                 <Tooltip key={meal.id} delayDuration={100}>
-                    <TooltipTrigger asChild>
-                        <div className="w-full">
-                            <Button
-                            variant="outline"
-                            className="h-28 w-full flex flex-col justify-center items-center gap-2 p-2 text-center border-2 transition-all duration-300 data-[disabled=true]:opacity-50 data-[disabled=true]:bg-muted/50 data-[disabled=false]:hover:border-primary data-[disabled=false]:hover:bg-accent/20 data-[disabled=false]:focus:ring-primary"
-                            onClick={() => onMealSelect(meal)}
-                            disabled={isButtonDisabled}
-                            data-disabled={isButtonDisabled.toString()}
-                            >
-                                <meal.icon className="w-8 h-8 text-primary" />
-                                <span className="text-sm font-semibold text-foreground whitespace-normal leading-tight">
-                                    {meal.name}
-                                </span>
-                                {!available && !disabled && (
-                                    <Badge variant="destructive" className="absolute -top-2 -right-2 text-xs">{reason}</Badge>
-                                )}
-                            </Button>
-                        </div>
-                    </TooltipTrigger>
-                    {isButtonDisabled && !disabled && (
-                        <TooltipContent>
-                            <p>{reason}</p>
-                        </TooltipContent>
-                    )}
+                  <TooltipTrigger asChild>
+                    <div className="w-full">
+                      <Button
+                        variant="outline"
+                        className="h-28 w-full flex flex-col justify-center items-center gap-2 p-2 text-center border-2 transition-all duration-300 data-[disabled=true]:opacity-50 data-[disabled=true]:bg-muted/50 data-[disabled=false]:hover:border-primary data-[disabled=false]:hover:bg-accent/20 data-[disabled=false]:focus:ring-primary"
+                        onClick={() => onMealSelect(meal)}
+                        disabled={isButtonDisabled}
+                        data-disabled={isButtonDisabled.toString()}
+                      >
+                        <meal.icon className="w-8 h-8 text-primary" />
+                        <span className="text-sm font-semibold text-foreground whitespace-normal leading-tight">
+                          {meal.name}
+                        </span>
+                        {!available && !disabled && (
+                          <Badge
+                            variant="destructive"
+                            className="absolute -top-2 -right-2 text-xs"
+                          >
+                            {reason}
+                          </Badge>
+                        )}
+                      </Button>
+                    </div>
+                  </TooltipTrigger>
+                  {isButtonDisabled && !disabled && (
+                    <TooltipContent>
+                      <p>{reason}</p>
+                    </TooltipContent>
+                  )}
                 </Tooltip>
-                );
+              );
             })}
-            </div>
+          </div>
         </TooltipProvider>
       </CardContent>
     </Card>
