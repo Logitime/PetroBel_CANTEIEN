@@ -7,6 +7,7 @@ import { isToday } from 'date-fns';
 import { Badge } from '../ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 import { useState, useEffect } from 'react';
+import { Skeleton } from '../ui/skeleton';
 
 type MealSelectionProps = {
   meals: Meal[];
@@ -63,6 +64,10 @@ export default function MealSelection({
 
   useEffect(() => {
     setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isClient) return;
     
     const newAvailability: MealAvailability = {};
     for (const meal of meals) {
@@ -73,7 +78,25 @@ export default function MealSelection({
       );
     }
     setAvailability(newAvailability);
-  }, [meals, currentTime, transactions]);
+  }, [meals, currentTime, transactions, isClient]);
+
+  if (!isClient) {
+    return (
+      <Card className="shadow-lg">
+        <CardHeader>
+          <CardTitle className="font-headline">Select a Meal or Service</CardTitle>
+          <p className="text-sm text-muted-foreground">Loading meal options...</p>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            {meals.map((meal) => (
+              <Skeleton key={meal.id} className="h-28 w-full" />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="shadow-lg">
@@ -89,46 +112,35 @@ export default function MealSelection({
         <TooltipProvider>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {meals.map((meal) => {
-              if (!isClient) {
-                // Render a placeholder or skeleton on the server and initial client render
-                return (
-                  <div key={meal.id} className="h-28 w-full bg-muted rounded-md animate-pulse" />
-                );
-              }
-
               const mealAvailability = availability[meal.id] || { available: false, reason: 'Checking...' };
               const { available, reason } = mealAvailability;
               const isButtonDisabled = disabled || !available;
 
-              const button = (
-                <div className="w-full">
-                  <Button
-                    variant="outline"
-                    className="h-28 w-full flex flex-col justify-center items-center gap-2 p-2 text-center border-2 transition-all duration-300 data-[disabled=true]:opacity-50 data-[disabled=true]:bg-muted/50 data-[disabled=false]:hover:border-primary data-[disabled=false]:hover:bg-accent/20 data-[disabled=false]:focus:ring-primary"
-                    onClick={() => onMealSelect(meal)}
-                    disabled={isButtonDisabled}
-                    data-disabled={isButtonDisabled.toString()}
-                  >
-                    <meal.icon className="w-8 h-8 text-primary" />
-                    <span className="text-sm font-semibold text-foreground whitespace-normal leading-tight">
-                      {meal.name}
-                    </span>
-                    {!available && !disabled && (
-                      <Badge
-                        variant="destructive"
-                        className="absolute -top-2 -right-2 text-xs"
-                      >
-                        {reason}
-                      </Badge>
-                    )}
-                  </Button>
-                </div>
-              );
-
               return (
                 <Tooltip key={meal.id} delayDuration={100}>
                   <TooltipTrigger asChild>
-                    {button}
+                    <div className="w-full">
+                      <Button
+                        variant="outline"
+                        className="h-28 w-full flex flex-col justify-center items-center gap-2 p-2 text-center border-2 transition-all duration-300 data-[disabled=true]:opacity-50 data-[disabled=true]:bg-muted/50 data-[disabled=false]:hover:border-primary data-[disabled=false]:hover:bg-accent/20 data-[disabled=false]:focus:ring-primary"
+                        onClick={() => onMealSelect(meal)}
+                        disabled={isButtonDisabled}
+                        data-disabled={isButtonDisabled.toString()}
+                      >
+                        <meal.icon className="w-8 h-8 text-primary" />
+                        <span className="text-sm font-semibold text-foreground whitespace-normal leading-tight">
+                          {meal.name}
+                        </span>
+                        {!available && !disabled && (
+                          <Badge
+                            variant="destructive"
+                            className="absolute -top-2 -right-2 text-xs"
+                          >
+                            {reason}
+                          </Badge>
+                        )}
+                      </Button>
+                    </div>
                   </TooltipTrigger>
                   {isButtonDisabled && !disabled && reason && (
                     <TooltipContent>
