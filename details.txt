@@ -1,0 +1,76 @@
+# CanteenAI Application Details
+
+## Overview
+
+CanteenAI is a modern, web-based application designed to streamline the process of meal and service management in a corporate or industrial canteen. It uses a simulated facial recognition system to identify employees, manage their meal credits, and log their transactions. The application also leverages AI to provide summaries of an employee's daily activity.
+
+## Technology Stack
+
+- **Framework:** Next.js (with App Router)
+- **Language:** TypeScript
+- **UI Library:** React
+- **Styling:** Tailwind CSS
+- **Components:** shadcn/ui
+- **Generative AI:** Google's Genkit
+- **Icons:** lucide-react
+
+## Core Workflow
+
+1.  **Facial Recognition (Simulation):**
+    - The user is presented with a camera feed.
+    - Clicking the "Scan Face to Begin" button simulates a facial recognition event. In the current version, this randomly selects an employee from a predefined list.
+    - Once an employee is "recognized," the UI updates to show their information.
+
+2.  **Employee Information Display:**
+    - After recognition, the `EmployeeInfo` component displays the employee's name, ID, avatar, and current meal credit balance.
+    - A button to "End Session" (logout) is available, which resets the application to its initial state.
+
+3.  **Meal & Service Selection:**
+    - The `MealSelection` component displays a grid of available meals and services (e.g., Hot Meal, Laundry, Tamween).
+    - This component is disabled until an employee is recognized.
+    - The availability of each item is dynamic and based on rules defined in `src/lib/data.ts`:
+        - **Time-based:** Some meals, like lunch, are only available during specific hours (e.g., 11:00 to 14:00).
+        - **Daily Limits:** Some items can only be selected once per day.
+    - The UI provides visual feedback (tooltips, badges) if a meal is unavailable.
+
+4.  **Transaction Logging:**
+    - When an employee selects an available meal, a new transaction is created.
+    - The transaction logs the employee ID, the selected meal, and the timestamp.
+    - All transactions for the currently recognized employee for the current day are displayed in the `TransactionHistory` component.
+
+5.  **AI-Powered Summary:**
+    - The `TransactionHistory` component features a "Summarize" button.
+    - When clicked, it sends the list of today's transactions to a Genkit AI flow (`summarizeTransactionHistory`).
+    - The AI processes the transaction list and returns a natural language summary of the employee's meal choices and habits for the day.
+    - This summary is displayed to the user in a pop-up dialog.
+
+## Project File Structure
+
+- `src/app/page.tsx`: The main entry point and primary component of the application. It manages the core state, including the recognized employee, transaction list, and current time.
+
+- `src/components/canteen/`: This directory contains all the major UI components specific to the canteen application.
+  - `header.tsx`: The top navigation bar with the application's title.
+  - `camera-feed.tsx`: Manages camera access and displays the video feed for the facial recognition simulation.
+  - `employee-info.tsx`: Displays details for the logged-in employee.
+  - `meal-selection.tsx`: Renders the grid of selectable meals and handles availability logic.
+  - `transaction-history.tsx`: Shows the list of daily transactions and integrates with the AI summarization feature.
+
+- `src/components/ui/`: Contains reusable, general-purpose UI components provided by shadcn/ui (e.g., Button, Card, Dialog).
+
+- `src/ai/flows/`: This directory holds the server-side Genkit AI flows.
+  - `summarize-transaction-history.ts`: Defines the prompt and logic for the AI to summarize transactions.
+  - `suggest-meal-options.ts`: An example flow that is part of the initial template but is not currently used in the main application.
+
+- `src/lib/`: Contains utility files and application data.
+  - `data.ts`: Defines the static data for the application, including the list of `EMPLOYEES` and `MEALS`, along with their properties and availability rules.
+  - `utils.ts`: Standard utility functions, primarily for merging Tailwind CSS classes.
+
+## Key State Management
+
+State is managed within React components using the `useState` and `useEffect` hooks.
+
+- **`recognizedEmployee` (`page.tsx`):** Holds the `Employee` object of the currently logged-in user. `null` if no one is logged in.
+- **`transactions` (`page.tsx`):** An array that accumulates all `Transaction` objects created during the user's session.
+- **`currentTime` (`page.tsx`):** A `Date` object that is updated periodically to ensure meal availability is correctly calculated. It is carefully managed to avoid Next.js hydration errors.
+
+This setup demonstrates a client-rendered application structure where user interactions on the main page drive the application's state and flow.
