@@ -2,7 +2,7 @@
 
 ## Overview
 
-CanteenAI is a modern, web-based application designed to streamline the process of meal and service management in a corporate or industrial canteen. It uses a simulated facial recognition system to identify employees, manage their meal credits, and log their transactions. The application also leverages AI to provide summaries of an employee's daily activity.
+CanteenAI is a modern, web-based application designed to streamline the process of meal and service management in a corporate or industrial canteen. It uses a simulated facial recognition system to identify employees, manage their meal credits, and log their transactions.
 
 ## Technology Stack
 
@@ -38,12 +38,6 @@ CanteenAI is a modern, web-based application designed to streamline the process 
     - The transaction logs the employee ID, the selected meal, and the timestamp.
     - All transactions for the currently recognized employee for the current day are displayed in the `TransactionHistory` component.
 
-5.  **AI-Powered Summary:**
-    - The `TransactionHistory` component features a "Summarize" button.
-    - When clicked, it sends the list of today's transactions to a Genkit AI flow (`summarizeTransactionHistory`).
-    - The AI processes the transaction list and returns a natural language summary of the employee's meal choices and habits for the day.
-    - This summary is displayed to the user in a pop-up dialog.
-
 ## Project File Structure
 
 - `src/app/page.tsx`: The main entry point and primary component of the application. It manages the core state, including the recognized employee, transaction list, and current time.
@@ -53,12 +47,11 @@ CanteenAI is a modern, web-based application designed to streamline the process 
   - `camera-feed.tsx`: Manages camera access and displays the video feed for the facial recognition simulation.
   - `employee-info.tsx`: Displays details for the logged-in employee.
   - `meal-selection.tsx`: Renders the grid of selectable meals and handles availability logic.
-  - `transaction-history.tsx`: Shows the list of daily transactions and integrates with the AI summarization feature.
+  - `transaction-history.tsx`: Shows the list of daily transactions.
 
 - `src/components/ui/`: Contains reusable, general-purpose UI components provided by shadcn/ui (e.g., Button, Card, Dialog).
 
 - `src/ai/flows/`: This directory holds the server-side Genkit AI flows.
-  - `summarize-transaction-history.ts`: Defines the prompt and logic for the AI to summarize transactions.
   - `suggest-meal-options.ts`: An example flow that is part of the initial template but is not currently used in the main application.
 
 - `src/lib/`: Contains utility files and application data.
